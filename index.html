@@ -55,7 +55,7 @@
     }
     .nav button:hover { color: var(--ink); background: #eeefec; }
     .nav button.active { color: var(--accent-dark); background: var(--accent-soft); font-weight: 650; }
-    main { min-height: calc(100vh - 155px); padding: 64px 0 86px; }
+    main { min-height: calc(100vh - 155px); padding: 25px 0 86px; } /* spacing top row 64px 0 86px */
     .page { display: none; animation: page-in .26s ease both; }
     .page.active { display: block; }
     @keyframes page-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
@@ -158,7 +158,7 @@
       .topbar { align-items: flex-start; flex-direction: column; justify-content: center; gap: 12px; padding: 17px 0; }
       .nav { margin-left: -8px; }
       .nav button { padding: 8px 10px; font-size: 12px; }
-      main { padding: 43px 0 60px; }
+      main { padding: 43px 0 60px; } /* mobile top spacing 20px 0 60px; */
       .about-hero { grid-template-columns: minmax(0, 1fr) 120px; gap: 20px; }
       .portrait-wrap { width: 116px; height: 142px; }
       .project-grid, .skills-grid { grid-template-columns: 1fr; }
@@ -205,9 +205,9 @@
       </div>
       <div class="separator"></div>
       <div class="about-copy">
-        <p>Hi there and thanks for stopping by! My name is Nico Nowak. I'm a programmer and game developer specializing in <strong>Unity and C#</strong>, and I enjoy the process of creating experiences and bringing game ideas to life through code.</p>
-        <p>I'm especially passionate about developing games <strong>without using game engines</strong>. Building gameplay systems closer to the underlying technology gives me the opportunity to understand how things work and to shape the tools around the needs of a project.</p>
-        <p>Alongside my development work, I've gained experience working independently, managing team members, teaching, and coordinating degree courses. I currently work at SAE Institute's Campus Bochum, where I combine academic administration with teaching and departmental responsibilities.</p>
+        <p>· Specialized in <strong>Unity and C#</strong></p>
+        <p>· Passionate about programming in <strong>C</strong> with a memory focused approach</p>
+        <p>· I also use <strong>PICO-8</strong> or <strong>my own framework</strong> to built on SDL to make games</p>
       </div>
       <div class="about-bottom">
         <button class="button primary" onclick="showPage('projects')">Explore my projects ↗</button>
@@ -263,7 +263,6 @@
       <div class="page-heading">
         <div class="eyebrow">Technical toolkit</div>
         <h2 id="skills-title">Skills</h2>
-        <p>My technical skills, grouped by area. The star display is a visual translation of the proficiency descriptions in my CV.</p>
       </div>
       <div class="skills-grid">
         <section class="skill-card">
@@ -363,24 +362,69 @@
   </footer>
 </div>
 <script>
-  function showPage(pageId) {
+  // Prevent the browser from restoring an old scroll position
+if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+}
+
+function showPage(pageId, scroll = true) {
     const validPages = ['about', 'projects', 'skills', 'career'];
-    if (!validPages.includes(pageId)) pageId = 'about';
+
+    if (!validPages.includes(pageId)) {
+        pageId = 'about';
+    }
+
     document.querySelectorAll('.page').forEach(page => {
-      page.classList.toggle('active', page.id === pageId);
+        page.classList.toggle('active', page.id === pageId);
     });
+
     document.querySelectorAll('.nav button').forEach(button => {
-      const active = button.dataset.page === pageId;
-      button.classList.toggle('active', active);
-      if (active) button.setAttribute('aria-current', 'page');
-      else button.removeAttribute('aria-current');
+        const active = button.dataset.page === pageId;
+        button.classList.toggle('active', active);
+
+        if (active) {
+            button.setAttribute('aria-current', 'page');
+        } else {
+            button.removeAttribute('aria-current');
+        }
     });
-    if (location.hash !== '#' + pageId) history.replaceState(null, '', '#' + pageId);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  document.getElementById('year').textContent = new Date().getFullYear();
-  const initialPage = location.hash.slice(1);
-  showPage(initialPage || 'about');
+
+    // Update URL without triggering a browser jump
+    const pageHash = '#page=' + pageId;
+
+    if (location.hash !== pageHash) {
+        history.replaceState(null, '', pageHash);
+    }
+
+    // Scroll to the top when changing pages
+    if (scroll) {
+        window.scrollTo({
+            top: 0,
+            left: 0,
+            behavior: 'smooth'
+        });
+    }
+}
+
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const rawHash = location.hash.slice(1);
+const initialPage = rawHash.startsWith('page=')
+    ? rawHash.slice(5)
+    : rawHash;
+
+// Always start on About unless another valid page is specified
+showPage(initialPage || 'about', false);
+
+// Reset scroll position when the website finishes loading
+window.addEventListener('load', () => {
+    window.scrollTo(0, 0);
+}, { once: true });
+
+// Also handle returning to the website through browser history
+window.addEventListener('pageshow', () => {
+    window.scrollTo(0, 0);
+});
 </script>
 </body>
 </html>
